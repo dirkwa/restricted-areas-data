@@ -45,6 +45,14 @@ describe('parseCorrections', () => {
     expect(sites.size).toBeGreaterThan(0)
   })
 
+  it('rejects a sites container that is not an object', () => {
+    for (const sites of [false, [], null, undefined]) {
+      expect(() => parseCorrections({ sites })).toThrow(/sites must be an object/)
+    }
+    expect(() => parseCorrections({ sites: { S1: null } })).toThrow(/must be an object/)
+    expect(parseCorrections({ sites: {} }).size).toBe(0)
+  })
+
   it('rejects a column that is not coded', () => {
     const doc = { sites: { S1: { codes: { site_name: { upstream: 0, corrected: 1 } } } } }
     expect(() => parseCorrections(doc)).toThrow(/not a coded column/)

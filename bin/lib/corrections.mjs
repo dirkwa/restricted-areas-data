@@ -31,10 +31,17 @@ function assertBox(siteId, box) {
     throw new Error(`corrections: ${siteId}: within must be [minLon, minLat, maxLon, maxLat]`)
 }
 
+function isObject(v) {
+  return typeof v === 'object' && v !== null && !Array.isArray(v)
+}
+
 /** Validate corrections.json; a malformed entry fails the build rather than being skipped. */
 export function parseCorrections(doc) {
+  const entries = doc?.sites
+  if (!isObject(entries)) throw new Error('corrections: sites must be an object')
   const sites = new Map()
-  for (const [siteId, entry] of Object.entries(doc?.sites ?? {})) {
+  for (const [siteId, entry] of Object.entries(entries)) {
+    if (!isObject(entry)) throw new Error(`corrections: ${siteId} must be an object`)
     const codes = Object.entries(entry.codes ?? {})
     for (const [column, { upstream, corrected }] of codes) {
       if (!CODED.has(column))
