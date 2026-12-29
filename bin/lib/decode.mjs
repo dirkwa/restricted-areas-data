@@ -82,7 +82,7 @@ const ACTIVITY_COLUMNS = [
 ]
 
 /** All 43 coded columns, for the lossless `raw` passthrough. */
-const ALL_CODED_COLUMNS = [...FISHING_COLUMNS, ...ACTIVITY_COLUMNS]
+export const ALL_CODED_COLUMNS = [...FISHING_COLUMNS, ...ACTIVITY_COLUMNS]
 
 /** Area Categories label -> numeric id (xlsx "Area Categories" sheet). */
 const CATEGORY_LABEL_TO_ID = {

@@ -1,0 +1,50 @@
+{
+  "_about": "Corrections to ProtectedSeas Navigator records whose coding or geometry contradicts the site's own regulation text. normalize.mjs applies them before decoding. A code is replaced only while the upstream value is still the one recorded in `upstream`, and a component is dropped only while the site still has another one, so a fix made upstream takes over by itself.",
+  "sites": {
+    "AIFL1051": {
+      "issue": "https://github.com/dirkwa/restricted-areas-data/issues/29",
+      "note": "Terra Ceia Aquatic Preserve is in Tampa Bay; its second polygon covers St. Joseph Bay in the Panhandle.",
+      "dropComponents": [{ "within": [-85.6, 29.5, -85.1, 30.1] }]
+    },
+    "AIAN16": {
+      "issue": "https://github.com/dirkwa/restricted-areas-data/issues/29",
+      "note": "Bonaire National Marine Park: \"It is prohibited to anchor in the Marine Park\", except vessels under 12 ft with stone anchors.",
+      "codes": { "anchoring": { "upstream": 0, "corrected": 1 } }
+    },
+    "AIAN22": {
+      "issue": "https://github.com/dirkwa/restricted-areas-data/issues/29",
+      "note": "Klein Bonaire is part of the Bonaire National Marine Park and carries the same anchoring prohibition.",
+      "codes": { "anchoring": { "upstream": 0, "corrected": 1 } }
+    },
+    "AIAN32": {
+      "issue": "https://github.com/dirkwa/restricted-areas-data/issues/29",
+      "note": "Statia National Marine Park, Southern Reserve: \"Fishing and anchoring is prohibited.\"",
+      "codes": { "anchoring": { "upstream": 0, "corrected": 1 } }
+    },
+    "AIAN33": {
+      "issue": "https://github.com/dirkwa/restricted-areas-data/issues/29",
+      "note": "Statia National Marine Park, Northern Reserve: \"Fishing and anchoring is prohibited.\"",
+      "codes": { "anchoring": { "upstream": 0, "corrected": 1 } }
+    },
+    "FLBSZ906": {
+      "issue": "https://github.com/dirkwa/restricted-areas-data/issues/29",
+      "note": "No anchoring of sailboats or other masted vessels (Florida 68D-24.144(1)); other vessels may anchor, so restricted.",
+      "codes": { "anchoring": { "upstream": 0, "corrected": 2 } }
+    },
+    "NPS14a": {
+      "issue": "https://github.com/dirkwa/restricted-areas-data/issues/29",
+      "note": "Dry Tortugas Research Natural Area: \"Anchoring is prohibited.\"",
+      "codes": { "anchoring": { "upstream": 3, "corrected": 1 } }
+    },
+    "AIJM15": {
+      "issue": "https://github.com/dirkwa/restricted-areas-data/issues/29",
+      "note": "Negril Marine Mark: anchoring is prohibited anywhere other than a designated mooring facility or anchorage zone.",
+      "codes": { "anchoring": { "upstream": 0, "corrected": 2 } }
+    },
+    "AIJM29": {
+      "issue": "https://github.com/dirkwa/restricted-areas-data/issues/29",
+      "note": "Portland Bight Protected Area: anchoring is prohibited anywhere other than a designated mooring facility or anchorage zone.",
+      "codes": { "anchoring": { "upstream": 0, "corrected": 2 } }
+    }
+  }
+}

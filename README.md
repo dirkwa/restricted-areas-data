@@ -147,6 +147,21 @@ reason and the live tallies are recorded in `manifest.json`'s `exclusions` block
 > `1` is the **ban**. A truthy test (`if (props.anchoring)`) inverts the safety
 > meaning. Every column goes through `levelOf()`.
 
+## Corrections
+
+[corrections.json](corrections.json) corrects Navigator records whose coding or
+geometry contradicts the site's own regulation text, such as a park whose
+summary prohibits anchoring while `anchoring` is coded `0`. `normalize.mjs`
+applies each correction before decoding, and only while upstream still holds
+the error: a code is replaced only while it equals the recorded `upstream`
+value, and a polygon component is dropped only while the site keeps another
+one. Once upstream fixes a record the correction stops applying by itself; the
+build logs it as stale so it can be removed. `manifest.json` counts the
+corrected codes and dropped components in `exclusions.counts`.
+
+A change to `corrections.json` alone does not start a build: dispatch
+`build.yml` (`source: mirror`, `publish: true`) to publish it.
+
 ## Regions
 
 `regions/regions.geojson` is a coarse ocean-basin tiling. A feature is assigned by
