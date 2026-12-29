@@ -33,6 +33,7 @@ import bbox from '@turf/bbox'
 import simplify from '@turf/simplify'
 import { normalizeProps, categoryIdOf } from './lib/decode.mjs'
 import { isExcludedPartition } from './lib/partition.mjs'
+import { applyCorrections, parseCorrections } from './lib/corrections.mjs'
 
 // stream-json is CommonJS; its default export carries the factory functions.
 const { parser } = streamJson
@@ -41,6 +42,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 
 const ROOT = join(__dirname, '..')
 const EXCLUDE = JSON.parse(fs.readFileSync(join(ROOT, 'mapping.json'), 'utf8')).exclude
+const SITE_CORRECTIONS = parseCorrections(
+  JSON.parse(fs.readFileSync(join(ROOT, 'corrections.json'), 'utf8'))
+)
 const SIMPLIFY = JSON.parse(fs.readFileSync(join(ROOT, 'pipeline.config.json'), 'utf8')).simplify
 
 const DISPLAY_DECIMALS = SIMPLIFY.displayPrecision
@@ -178,15 +182,23 @@ function simplifyForDisplay(geometry) {
 
 /**
  * Normalize one raw feature into zero-or-more output records (one per component).
- * Returns { drop } when excluded, or { full: [...], display: [...] } when kept.
+ * Returns { drop } when excluded, or { full: [...], display: [...] } when kept;
+ * `corrections` reports what corrections.json changed and which guards failed.
  */
-function processFeature(feature) {
+function processFeature(rawFeature, sites = SITE_CORRECTIONS) {
+  const corrected = applyCorrections(rawFeature, sites)
+  const corrections = {
+    codes: corrected.codes,
+    components: corrected.components,
+    stale: corrected.stale
+  }
+  const feature = corrected.feature
   const rawProps = feature?.properties ?? {}
   const norm = normalizeProps(rawProps)
   const categoryId = categoryIdOf(rawProps.category_name)
   const featureBbox = feature.geometry ? bbox(feature.geometry) : null
   const reason = dropReason(categoryId, rawProps, norm.restrictions, featureBbox)
-  if (reason) return { drop: reason }
+  if (reason) return { drop: reason, corrections }
 
   const properties = flattenForFgb(norm)
   const full = []
@@ -205,7 +217,7 @@ function processFeature(feature) {
       _meta: meta
     })
   })
-  return { full, display, simplifyFallbacks }
+  return { full, display, simplifyFallbacks, corrections }
 }
 
 function inputStream(input) {
@@ -225,7 +237,10 @@ async function run() {
     kept: 0,
     componentsFull: 0,
     componentsDisplay: 0,
-    simplifyFallbacks: 0
+    simplifyFallbacks: 0,
+    correctedCodes: 0,
+    correctionDroppedComponents: 0,
+    staleCorrections: 0
   }
 
   // Whole-partition exclusion (HighSeas): consume nothing, record the drop, exit.
@@ -253,6 +268,15 @@ async function run() {
   for await (const { value } of features) {
     counts.featuresIn += 1
     const result = processFeature(value)
+    const { corrections } = result
+    counts.correctedCodes += corrections.codes
+    counts.correctionDroppedComponents += corrections.components
+    counts.staleCorrections += corrections.stale.length
+    for (const reason of corrections.stale) {
+      process.stderr.write(
+        `stale correction for ${value.properties?.SITE_ID}: ${reason} (fixed upstream? update corrections.json)\n`
+      )
+    }
     if (result.drop) {
       drops[result.drop] += 1
       continue

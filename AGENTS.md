@@ -136,6 +136,17 @@ Inland-water sites are KEPT (small, low-harm, carry real restrictions). Real mea
 the full dataset: 538 EEZ + 477 oversized + the planet-spanning overlays dropped; 27,043 of 28,058
 sites kept → 166,213 components.
 
+## Corrections
+
+[corrections.json](corrections.json) holds site-level fixes for Navigator records that contradict
+their own regulation text (an anchoring code, a polygon component placed in the wrong bay),
+applied by [bin/lib/corrections.mjs](bin/lib/corrections.mjs) to the raw feature before
+`normalizeProps`, so `restrictions`, `raw` and the exclusions all see the corrected record. Every
+correction is guarded: a code changes only while upstream still holds the recorded `upstream`
+value, and a component is dropped only while the site keeps another one, so an upstream fix wins
+and the build logs the entry as stale. Malformed entries fail the build. Corrections are applied
+at normalize time, never written into the mirror: the sync would overwrite them.
+
 ## Regions are GEOGRAPHIC
 
 [regions/regions.geojson](regions/regions.geojson) defines 12 ocean-basin regions; a vessel
@@ -183,6 +194,8 @@ not affect tagging.
 - [bin/check-upstream.mjs](bin/check-upstream.mjs) — download-free: scrapes the data-request
   page for the dataset date, compares to the published manifest, signals when newer (now a
   monthly cross-check that the weekly API sync isn't lagging/broken).
+- [corrections.json](corrections.json) + [bin/lib/corrections.mjs](bin/lib/corrections.mjs) —
+  guarded site-level corrections (see Corrections above).
 - [mapping.json](mapping.json) — the load-bearing decode + exclusion contract, shared in spirit
   with the plugin's schema.ts.
 - [regions/regions.geojson](regions/regions.geojson), [pipeline.config.json](pipeline.config.json),
